@@ -1,0 +1,60 @@
+{
+  "rooms": {
+    "room-1": {
+      "id": "room-1",
+      "name": "Bilik 1: Lab Robotik",
+      "makerUnoId": 1,
+      "ldrValue": 420,
+      "isOccupied": true,
+      "lastUpdated": "Baru sahaja",
+      "lights": [
+        { "id": "r1-l1", "name": "Hadapan (Papan Putih)", "status": "ON", "zone": "Zone A" },
+        { "id": "r1-l2", "name": "Meja Pelajar Kiri", "status": "OFF", "zone": "Zone B" },
+        { "id": "r1-l3", "name": "Meja Pelajar Kanan", "status": "OFF", "zone": "Zone C" },
+        { "id": "r1-l4", "name": "Zon Belakang", "status": "OFF", "zone": "Zone D" }
+      ]
+    },
+    "room-2": {
+      "id": "room-2",
+      "name": "Bilik 2: Bilik Kuliah 2",
+      "makerUnoId": 2,
+      "ldrValue": 780,
+      "isOccupied": false,
+      "lastUpdated": "Baru sahaja",
+      "lights": [
+        { "id": "r2-l1", "name": "Barisan Hadapan Kiri", "status": "OFF", "zone": "Zone A" },
+        { "id": "r2-l2", "name": "Barisan Hadapan Kanan", "status": "OFF", "zone": "Zone B" },
+        { "id": "r2-l3", "name": "Barisan Tengah", "status": "OFF", "zone": "Zone C" },
+        { "id": "r2-l4", "name": "Barisan Belakang", "status": "OFF", "zone": "Zone D" }
+      ]
+    },
+    "room-3": {
+      "id": "room-3",
+      "name": "Bilik 3: Studio IoT",
+      "makerUnoId": 3,
+      "ldrValue": 310,
+      "isOccupied": true,
+      "lastUpdated": "Baru sahaja",
+      "lights": [
+        { "id": "r3-l1", "name": "Meja Kerja Utama", "status": "ON", "zone": "Zone A" },
+        { "id": "r3-l2", "name": "Zon Ujian Perkakasan", "status": "ON", "zone": "Zone B" },
+        { "id": "r3-l3", "name": "Stesen Soldering", "status": "OFF", "zone": "Zone C" },
+        { "id": "r3-l4", "name": "Rak Komponen", "status": "OFF", "zone": "Zone D" }
+      ]
+    },
+    "room-4": {
+      "id": "room-4",
+      "name": "Bilik 4: Bilik Seminar 4",
+      "makerUnoId": 4,
+      "ldrValue": 650,
+      "isOccupied": false,
+      "lastUpdated": "Baru sahaja",
+      "lights": [
+        { "id": "r4-l1", "name": "Pentas Seminar", "status": "OFF", "zone": "Zone A" },
+        { "id": "r4-l2", "name": "Tempat Duduk Kiri", "status": "OFF", "zone": "Zone B" },
+        { "id": "r4-l3", "name": "Tempat Duduk Kanan", "status": "OFF", "zone": "Zone C" },
+        { "id": "r4-l4", "name": "Pintu Masuk", "status": "OFF", "zone": "Zone D" }
+      ]
+    }
+  }
+}

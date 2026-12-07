@@ -14,66 +14,18 @@ import {
   Zap,
   TrendingDown,
   Building,
+  Lightbulb,
+  LightbulbOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { RoomData } from "@/types";
-
-const INITIAL_ADMIN_ROOMS: RoomData[] = [
-  {
-    id: "room-1",
-    name: "Bilik 1: Lab Robotik",
-    makerUnoId: 1,
-    ldrValue: 420,
-    isOccupied: true,
-    lastUpdated: "Baru sahaja",
-    lights: [
-      { id: "r1-l1", name: "Hadapan (Papan Putih)", status: "ON", zone: "Zone A" },
-      { id: "r1-l2", name: "Meja Pelajar", status: "OFF", zone: "Zone B" },
-    ],
-  },
-  {
-    id: "room-2",
-    name: "Bilik 2: Bilik Kuliah 2",
-    makerUnoId: 2,
-    ldrValue: 780,
-    isOccupied: false,
-    lastUpdated: "3 minit lepas",
-    lights: [
-      { id: "r2-l1", name: "Barisan Hadapan", status: "OFF", zone: "Zone A" },
-      { id: "r2-l2", name: "Barisan Belakang", status: "OFF", zone: "Zone B" },
-    ],
-  },
-  {
-    id: "room-3",
-    name: "Bilik 3: Studio IoT",
-    makerUnoId: 3,
-    ldrValue: 310,
-    isOccupied: true,
-    lastUpdated: "1 minit lepas",
-    lights: [
-      { id: "r3-l1", name: "Meja Kerja Utama", status: "ON", zone: "Zone A" },
-      { id: "r3-l2", name: "Zon Ujian Perkakasan", status: "ON", zone: "Zone B" },
-    ],
-  },
-  {
-    id: "room-4",
-    name: "Bilik 4: Bilik Seminar 4",
-    makerUnoId: 4,
-    ldrValue: 650,
-    isOccupied: false,
-    lastUpdated: "5 minit lepas",
-    lights: [
-      { id: "r4-l1", name: "Pentas Seminar", status: "OFF", zone: "Zone A" },
-      { id: "r4-l2", name: "Tempat Duduk", status: "OFF", zone: "Zone B" },
-    ],
-  },
-];
+import { ThemeToggle } from "@/components/theme-toggle";
+import { useRooms } from "@/lib/use-rooms";
 
 export default function AdminDashboardPage() {
-  const [rooms, setRooms] = useState<RoomData[]>(INITIAL_ADMIN_ROOMS);
+  const { rooms, isConnected, toggleLight, setRoomAllLights, masterAllOverride } = useRooms();
   const [logs, setLogs] = useState<string[]>([
-    "Sistem inisialisasi berjaya. Menghubungkan ke NodeMCU V2 Gateway...",
-    "Maker UNO #1, #2, #3, #4 dalam status aktif.",
+    "Sistem inisialisasi berjaya. Menghubungkan ke Firebase Realtime Database...",
+    "Maker UNO #1, #2, #3, #4 sedia untuk sync melalui Gateway ESP8266.",
   ]);
 
   const addLog = (msg: string) => {
@@ -81,43 +33,19 @@ export default function AdminDashboardPage() {
     setLogs((prev) => [`[${time}] ${msg}`, ...prev.slice(0, 7)]);
   };
 
-  const toggleSingleLight = (roomId: string, lightId: string) => {
-    setRooms((prev) =>
-      prev.map((room) => {
-        if (room.id !== roomId) return room;
-        return {
-          ...room,
-          lights: room.lights.map((l) => {
-            if (l.id !== lightId) return l;
-            const newStatus = l.status === "ON" ? "OFF" : "ON";
-            addLog(`Togol ${room.name} -> ${l.name} ke ${newStatus}`);
-            return { ...l, status: newStatus };
-          }),
-        };
-      })
-    );
+  const handleToggleLight = async (roomId: string, roomName: string, lightId: string, lightName: string, currentStatus: "ON" | "OFF") => {
+    const nextStatus = currentStatus === "ON" ? "OFF" : "ON";
+    await toggleLight(roomId, lightId);
+    addLog(`Togol ${roomName} -> ${lightName} ke ${nextStatus}`);
   };
 
-  const setRoomAllLights = (roomId: string, targetStatus: "ON" | "OFF") => {
-    setRooms((prev) =>
-      prev.map((room) => {
-        if (room.id !== roomId) return room;
-        addLog(`Master Room: Set semua lampu di ${room.name} ke ${targetStatus}`);
-        return {
-          ...room,
-          lights: room.lights.map((l) => ({ ...l, status: targetStatus })),
-        };
-      })
-    );
+  const handleRoomAll = async (roomId: string, roomName: string, targetStatus: "ON" | "OFF") => {
+    await setRoomAllLights(roomId, targetStatus);
+    addLog(`Master Room: Set semua lampu di ${roomName} ke ${targetStatus}`);
   };
 
-  const masterAllOverride = (targetStatus: "ON" | "OFF") => {
-    setRooms((prev) =>
-      prev.map((room) => ({
-        ...room,
-        lights: room.lights.map((l) => ({ ...l, status: targetStatus })),
-      }))
-    );
+  const handleMasterAll = async (targetStatus: "ON" | "OFF") => {
+    await masterAllOverride(targetStatus);
     addLog(`MASTER OVERRIDE: Semua 4 bilik disetkan ke ${targetStatus}`);
   };
 
@@ -129,38 +57,39 @@ export default function AdminDashboardPage() {
   const estimatedWatts = activeLights * 36; // 36W per fluorescent/LED tube simulation
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 p-4 md:p-8">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 p-4 md:p-8 transition-colors">
       {/* Top Header */}
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-800">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200 dark:border-neutral-800">
         <div className="flex items-center gap-3">
           <Link href="/">
-            <Button variant="outline" size="sm" className="bg-neutral-900 border-neutral-700 text-neutral-300 hover:text-white">
+            <Button variant="outline" size="sm" className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white">
               <ArrowLeft className="size-4 mr-1" /> Portal Utama
             </Button>
           </Link>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-              <ShieldCheck className="size-6 text-indigo-400" /> Papan Pemuka Pentadbir (Admin Dashboard)
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2">
+              <ShieldCheck className="size-6 text-indigo-600 dark:text-indigo-400" /> Papan Pemuka Pentadbir (Admin Dashboard)
             </h1>
-            <p className="text-xs md:text-sm text-neutral-400">
+            <p className="text-xs md:text-sm text-neutral-600 dark:text-neutral-400">
               Pengawasan berpusat 4 Bilik (4x Maker UNO) &amp; Gateway ESP8266
             </p>
           </div>
         </div>
 
-        {/* Master Global Action Buttons */}
+        {/* Master Global Action Buttons & Theme Toggle */}
         <div className="flex flex-wrap items-center gap-2.5">
+          <ThemeToggle />
           <Button
-            onClick={() => masterAllOverride("OFF")}
-            className="bg-red-950/60 border border-red-800/80 text-red-200 hover:bg-red-900/80 text-xs md:text-sm gap-2"
+            onClick={() => void handleMasterAll("OFF")}
+            className="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800/80 text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/80 text-xs md:text-sm gap-2"
           >
-            <PowerOff className="size-4 text-red-400" /> Master Padam Semua (All OFF)
+            <PowerOff className="size-4 text-red-600 dark:text-red-400" /> Master Padam Semua (All OFF)
           </Button>
           <Button
-            onClick={() => masterAllOverride("ON")}
-            className="bg-amber-950/60 border border-amber-800/80 text-amber-200 hover:bg-amber-900/80 text-xs md:text-sm gap-2"
+            onClick={() => void handleMasterAll("ON")}
+            className="bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/80 text-xs md:text-sm gap-2"
           >
-            <Power className="size-4 text-amber-400" /> Buka Semua (All ON)
+            <Power className="size-4 text-amber-600 dark:text-amber-400" /> Buka Semua (All ON)
           </Button>
         </div>
       </div>
@@ -168,54 +97,55 @@ export default function AdminDashboardPage() {
       <main className="max-w-7xl mx-auto mt-6 space-y-6">
         {/* Top Analytics Metrics Strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-neutral-900/60 border border-neutral-800 p-4 rounded-xl">
-            <div className="flex items-center justify-between text-neutral-400 text-xs mb-1">
+          <div className="bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-4 rounded-xl shadow-xs">
+            <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-400 text-xs mb-1">
               <span>Jumlah Bilik</span>
-              <Building className="size-4 text-neutral-400" />
+              <Building className="size-4 text-neutral-500 dark:text-neutral-400" />
             </div>
-            <div className="text-2xl font-bold text-white">{rooms.length} Bilik</div>
-            <div className="text-[11px] text-emerald-400 mt-1">4x Maker UNO Nodes</div>
+            <div className="text-2xl font-bold text-neutral-900 dark:text-white">{rooms.length} Bilik</div>
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">4x Maker UNO Nodes</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-4 rounded-xl">
-            <div className="flex items-center justify-between text-neutral-400 text-xs mb-1">
+          <div className="bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-4 rounded-xl shadow-xs">
+            <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-400 text-xs mb-1">
               <span>Lampu Aktif</span>
-              <Zap className="size-4 text-amber-400" />
+              <Zap className="size-4 text-amber-500 dark:text-amber-400" />
             </div>
-            <div className="text-2xl font-bold text-amber-400">
-              {activeLights} <span className="text-sm font-normal text-neutral-400">/ {totalLights} zon</span>
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              {activeLights} <span className="text-sm font-normal text-neutral-500 dark:text-neutral-400">/ {totalLights} zon</span>
             </div>
-            <div className="text-[11px] text-neutral-400 mt-1">Multi-zone status</div>
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Multi-zone status</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-4 rounded-xl">
-            <div className="flex items-center justify-between text-neutral-400 text-xs mb-1">
+          <div className="bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-4 rounded-xl shadow-xs">
+            <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-400 text-xs mb-1">
               <span>Anggaran Kuasa</span>
-              <TrendingDown className="size-4 text-indigo-400" />
+              <TrendingDown className="size-4 text-indigo-600 dark:text-indigo-400" />
             </div>
-            <div className="text-2xl font-bold text-white">{estimatedWatts} W</div>
-            <div className="text-[11px] text-neutral-400 mt-1">Penjimatan dinamik LDR</div>
+            <div className="text-2xl font-bold text-neutral-900 dark:text-white">{estimatedWatts} W</div>
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Penjimatan dinamik LDR</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-4 rounded-xl">
-            <div className="flex items-center justify-between text-neutral-400 text-xs mb-1">
-              <span>NodeMCU Gateway</span>
-              <Cpu className="size-4 text-emerald-400" />
+          <div className="bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-4 rounded-xl shadow-xs">
+            <div className="flex items-center justify-between text-neutral-600 dark:text-neutral-400 text-xs mb-1">
+              <span>Firebase RTDB</span>
+              <Cpu className="size-4 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <div className="text-2xl font-bold text-emerald-400 flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-emerald-500 animate-ping" /> Bersambung
+            <div className={`text-2xl font-bold flex items-center gap-2 ${isConnected ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+              <span className={`size-2.5 rounded-full ${isConnected ? "bg-emerald-500 animate-ping" : "bg-amber-500 animate-pulse"}`} />
+              {isConnected ? "Bersambung" : "Menyambung..."}
             </div>
-            <div className="text-[11px] text-neutral-400 mt-1">Firebase RTDB Sync</div>
+            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Real-time Cloud Sync</div>
           </div>
         </div>
 
         {/* Bento Grid: 4 Rooms */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold text-white flex items-center gap-2">
-              <Layers className="size-4 text-emerald-400" /> Bento Grid: Pengurusan 4 Bilik Kuliah
+            <h2 className="text-base font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
+              <Layers className="size-4 text-emerald-600 dark:text-emerald-400" /> Bento Grid: Pengurusan 4 Bilik Kuliah
             </h2>
-            <span className="text-xs text-neutral-400">Susun atur Bento terpusat</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">Susun atur Bento terpusat</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -225,27 +155,27 @@ export default function AdminDashboardPage() {
               return (
                 <div
                   key={room.id}
-                  className="bg-neutral-900/60 border border-neutral-800 hover:border-neutral-700/80 rounded-2xl p-5 shadow-lg backdrop-blur flex flex-col justify-between transition-all"
+                  className="bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700/80 rounded-2xl p-5 shadow-sm dark:shadow-lg flex flex-col justify-between transition-all"
                 >
                   {/* Card Header */}
                   <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+                    <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
                             Maker UNO #{room.makerUnoId}
                           </span>
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded ${
                               anyLightOn
-                                ? "bg-amber-950/50 text-amber-300 border border-amber-800/40"
-                                : "bg-neutral-800 text-neutral-400"
+                                ? "bg-amber-200/80 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-400 dark:border-amber-800/40"
+                                : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400"
                             }`}
                           >
                             {roomActiveCount} Lampu Hidup
                           </span>
                         </div>
-                        <h3 className="font-bold text-white text-base mt-1.5">{room.name}</h3>
+                        <h3 className="font-bold text-neutral-900 dark:text-white text-base mt-1.5">{room.name}</h3>
                       </div>
 
                       {/* Room Master Toggles */}
@@ -253,16 +183,16 @@ export default function AdminDashboardPage() {
                         <Button
                           size="xs"
                           variant="outline"
-                          onClick={() => setRoomAllLights(room.id, "OFF")}
-                          className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700 text-xs"
+                          onClick={() => void handleRoomAll(room.id, room.name, "OFF")}
+                          className="bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 text-xs"
                         >
                           Padam Bilik
                         </Button>
                         <Button
                           size="xs"
                           variant="outline"
-                          onClick={() => setRoomAllLights(room.id, "ON")}
-                          className="bg-amber-950/40 hover:bg-amber-900/50 text-amber-300 border-amber-800/40 text-xs"
+                          onClick={() => void handleRoomAll(room.id, room.name, "ON")}
+                          className="bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/40 text-xs"
                         >
                           Buka Bilik
                         </Button>
@@ -270,13 +200,13 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* Sensor Indicator */}
-                    <div className="my-3 flex items-center justify-between text-xs bg-neutral-950/60 p-2.5 rounded-lg border border-neutral-800/80">
-                      <div className="flex items-center gap-2 text-neutral-300">
-                        <Sun className="size-4 text-amber-400" />
+                    <div className="my-3 flex items-center justify-between text-xs bg-neutral-100/80 dark:bg-neutral-950/60 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800/80">
+                      <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
+                        <Sun className="size-4 text-amber-500 dark:text-amber-400" />
                         <span>Bacaan Sensor LDR:</span>
-                        <strong className="text-white font-mono">{room.ldrValue}</strong>
+                        <strong className="text-neutral-900 dark:text-white font-mono">{room.ldrValue}</strong>
                       </div>
-                      <span className="text-[11px] text-neutral-400 font-medium">
+                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
                         {room.ldrValue > 500 ? "Keadaan Terang" : "Keadaan Redup/Gelap"}
                       </span>
                     </div>
@@ -286,45 +216,50 @@ export default function AdminDashboardPage() {
                       {room.lights.map((light) => {
                         const isOn = light.status === "ON";
                         return (
-                          <div
+                          <button
                             key={light.id}
-                            className={`p-3 rounded-xl border flex items-center justify-between text-xs transition-colors ${
+                            type="button"
+                            aria-pressed={isOn}
+                            onClick={() => void handleToggleLight(room.id, room.name, light.id, light.name, light.status)}
+                            className={`w-full text-left p-3 rounded-xl border flex items-center justify-between text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
                               isOn
-                                ? "border-amber-600/40 bg-amber-950/10 text-white"
-                                : "border-neutral-800 bg-neutral-900/30 text-neutral-400"
+                                ? "border-amber-500 dark:border-amber-600/40 bg-amber-200/80 dark:bg-amber-950/15 hover:bg-amber-300/80 dark:hover:bg-amber-950/25 hover:border-amber-600 dark:hover:border-amber-500 text-neutral-900 dark:text-white"
+                                : "border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/30 hover:bg-neutral-100 dark:hover:bg-neutral-800/50 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-600 dark:text-neutral-400"
                             }`}
                           >
                             <div className="flex items-center gap-2">
                               <span
                                 className={`size-2.5 rounded-full ${
-                                  isOn ? "bg-amber-400 shadow-sm shadow-amber-400" : "bg-neutral-600"
+                                  isOn ? "bg-amber-600 dark:bg-amber-400 shadow-sm shadow-amber-500/50" : "bg-neutral-400 dark:bg-neutral-600"
                                 }`}
                               />
                               <div>
-                                <div className="font-semibold text-white">{light.name}</div>
-                                <div className="text-[10px] text-neutral-400 font-mono">{light.zone}</div>
+                                <div className="font-semibold text-neutral-900 dark:text-white">{light.name}</div>
+                                <div className="text-[10px] text-neutral-600 dark:text-neutral-400 font-mono">{light.zone}</div>
                               </div>
                             </div>
 
-                            <Button
-                              size="xs"
-                              variant={isOn ? "default" : "outline"}
-                              onClick={() => toggleSingleLight(room.id, light.id)}
-                              className={
+                            <span
+                              aria-label={light.status}
+                              className={`p-1.5 rounded-lg border transition-all ${
                                 isOn
-                                  ? "bg-amber-500 hover:bg-amber-600 text-neutral-950 font-bold"
-                                  : "bg-neutral-800 border-neutral-700 text-white hover:bg-neutral-700"
-                              }
+                                  ? "bg-amber-300/90 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-500 dark:border-amber-500/40 shadow-sm shadow-amber-500/20"
+                                  : "bg-neutral-100 dark:bg-neutral-800/80 text-neutral-500 border-neutral-200 dark:border-neutral-700/80"
+                              }`}
                             >
-                              {isOn ? "Padam" : "Buka"}
-                            </Button>
-                          </div>
+                              {isOn ? (
+                                <Lightbulb className="size-4 text-amber-800 dark:text-amber-400 fill-amber-500/50 dark:fill-amber-400/40" />
+                              ) : (
+                                <LightbulbOff className="size-4 text-neutral-500" />
+                              )}
+                            </span>
+                          </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-neutral-800/80 flex items-center justify-between text-[11px] text-neutral-400">
+                  <div className="mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                     <span>Kemaskini: {room.lastUpdated}</span>
                     <span className="font-mono">I2C Addr: 0x0{room.makerUnoId}</span>
                   </div>
@@ -335,14 +270,14 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Real-time System Audit Log Strip */}
-        <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-neutral-400 mb-2 uppercase tracking-wider">
-            <Activity className="size-4 text-emerald-400" /> Log Aktiviti Perkakasan &amp; Arahan
+        <div className="bg-white dark:bg-neutral-900/40 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-2 uppercase tracking-wider">
+            <Activity className="size-4 text-emerald-600 dark:text-emerald-400" /> Log Aktiviti Perkakasan &amp; Arahan
           </div>
-          <div className="font-mono text-xs text-neutral-300 space-y-1 bg-neutral-950/80 p-3 rounded-lg border border-neutral-800 max-h-36 overflow-y-auto">
+          <div className="font-mono text-xs text-neutral-700 dark:text-neutral-300 space-y-1 bg-neutral-100/80 dark:bg-neutral-950/80 p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 max-h-36 overflow-y-auto">
             {logs.map((log, idx) => (
               <div key={idx} className="leading-relaxed">
-                <span className="text-emerald-500">&gt;</span> {log}
+                <span className="text-emerald-600 dark:text-emerald-500">&gt;</span> {log}
               </div>
             ))}
           </div>

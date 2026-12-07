@@ -18,6 +18,7 @@
 .env.test.local
 .env.production.local
 .env*.local
+firmware/esp8266_gateway/secrets.h
 
 # Keep template env files tracked for team collaboration
 !.env.example

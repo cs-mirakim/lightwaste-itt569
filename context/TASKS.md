@@ -3,12 +3,12 @@
 ## Amir Hakim (Ketua / DevOps & Pengurusan)
 - [x] TASK-1: Initialize Next.js 15 project with `pnpm` and setup `/user` and `/admin` folder structures.
 - [ ] TASK-2: Setup Cloudflare Pages auto-deployment.
-- [ ] TASK-3: Configure Firebase RTDB security rules and establish the multi-light JSON schema.
+- [x] TASK-3: Configure Firebase RTDB security rules and establish the multi-light JSON schema.
 
 ## Eqhlas (Software Engineering)
-- [ ] TASK-4: Build `/user` UI (Room selection, rules/instructions display, and individual light switches) using shadcn/ui.
-- [ ] TASK-5: Build `/admin` UI (Analytics dashboard and master override switches).
-- [ ] TASK-6: Integrate Firebase SDK to both UIs and apply `hamizi-sec` security audit.
+- [x] TASK-4: Build `/user` UI (Room selection, rules/instructions display, and individual light switches) using shadcn/ui.
+- [x] TASK-5: Build `/admin` UI (Analytics dashboard and master override switches).
+- [x] TASK-6: Integrate Firebase SDK to both UIs and apply `hamizi-sec` security audit.
 
 ## Paan (Hardware Engineering)
 - [ ] TASK-7: Assemble breadboard circuits connecting 4 Maker UNOs to the NodeMCU, ensuring each Maker UNO has at least 2 LEDs (multiple lights).

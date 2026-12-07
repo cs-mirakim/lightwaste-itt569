@@ -1,3 +1,5 @@
 allowBuilds:
   unrs-resolver: true
   sharp: true
+  "@firebase/util": false
+  protobufjs: false
