@@ -58,7 +58,7 @@ export default function UserPortalPage() {
                   key={room.id}
                   type="button"
                   onClick={() => setSelectedRoomId(room.id)}
-                  className={`group text-left p-6 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-64 sm:min-h-72 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
+                  className={`group text-left p-4 sm:p-6 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between min-h-44 sm:min-h-64 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
                     anyOn
                       ? "border-amber-400/70 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/15 hover:bg-amber-100/70 dark:hover:bg-amber-950/25 hover:border-amber-500"
                       : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 hover:bg-neutral-100/80 dark:hover:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700"
@@ -111,7 +111,7 @@ export default function UserPortalPage() {
                     type="button"
                     aria-pressed={isOn}
                     onClick={() => void toggleLight(activeRoom.id, light.id)}
-                    className={`w-full text-left p-4 rounded-2xl border flex items-center justify-between transition-all cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
+                    className={`w-full text-left p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.99] min-h-16 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
                       isOn
                         ? "border-amber-400/80 dark:border-amber-500/50 bg-amber-50/80 dark:bg-amber-950/20 hover:bg-amber-100/70 dark:hover:bg-amber-950/30 text-neutral-900 dark:text-white"
                         : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 hover:bg-neutral-100/80 dark:hover:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-700 dark:text-neutral-300"
