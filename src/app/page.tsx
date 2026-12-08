@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Zap, ShieldCheck, UserCheck, Layers, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Zap, ShieldCheck, UserCheck, Layers, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -55,45 +55,33 @@ export default function Home() {
           {/* Persona 1: User */}
           <Link
             href="/user"
-            className="group relative bg-white dark:bg-neutral-900/60 hover:bg-neutral-50 dark:hover:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 rounded-2xl p-6 transition-all shadow-sm dark:shadow-xl hover:shadow-md flex flex-col justify-between"
+            className="group relative bg-white dark:bg-neutral-900/60 hover:bg-neutral-50 dark:hover:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 rounded-2xl p-6 transition-all shadow-sm dark:shadow-xl hover:shadow-md flex items-center justify-between"
           >
-            <div>
-              <div className="size-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <div className="flex items-center gap-4">
+              <div className="size-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <UserCheck className="size-6" />
               </div>
-              <h2 className="text-xl font-bold text-neutral-900 dark:text-white flex items-center justify-between">
+              <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
                 Portal Pengguna (User)
-                <ArrowRight className="size-4 text-neutral-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
               </h2>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-2 leading-relaxed">
-                Untuk pensyarah &amp; pelajar di dalam bilik. Pilih bilik kuliah khusus, fahami panduan penjimatan tenaga, dan kawal suis lampu zon bilik tersebut.
-              </p>
             </div>
-            <div className="mt-6 pt-3 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center gap-2 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              <CheckCircle2 className="size-3.5" /> Akses Pantas Melalui Telefon / Tablet
-            </div>
+            <ArrowRight className="size-5 text-neutral-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all shrink-0" />
           </Link>
 
           {/* Persona 2: Admin */}
           <Link
             href="/admin"
-            className="group relative bg-white dark:bg-neutral-900/60 hover:bg-neutral-50 dark:hover:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 hover:border-amber-500/60 rounded-2xl p-6 transition-all shadow-sm dark:shadow-xl hover:shadow-md flex flex-col justify-between"
+            className="group relative bg-white dark:bg-neutral-900/60 hover:bg-neutral-50 dark:hover:bg-neutral-900/90 border border-neutral-200 dark:border-neutral-800 hover:border-amber-500/60 rounded-2xl p-6 transition-all shadow-sm dark:shadow-xl hover:shadow-md flex items-center justify-between"
           >
-            <div>
-              <div className="size-11 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <div className="flex items-center gap-4">
+              <div className="size-11 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <ShieldCheck className="size-6" />
               </div>
-              <h2 className="text-xl font-bold text-neutral-900 dark:text-white flex items-center justify-between">
+              <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
                 Papan Pentadbir (Admin)
-                <ArrowRight className="size-4 text-neutral-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
               </h2>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-2 leading-relaxed">
-                Untuk penyelia bangunan &amp; pengurusan fasiliti. Paparan Bento Grid 4 bilik serentak, bacaan sensor LDR, analitik kuasa, serta kawalan override induk (Master Switch).
-              </p>
             </div>
-            <div className="mt-6 pt-3 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center gap-2 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-              <CheckCircle2 className="size-3.5" /> Kawalan Pukal (Master All-OFF)
-            </div>
+            <ArrowRight className="size-5 text-neutral-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-1 transition-all shrink-0" />
           </Link>
         </div>
 
