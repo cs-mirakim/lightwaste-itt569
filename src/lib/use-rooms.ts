@@ -8,7 +8,7 @@ import type { Light, RoomData } from "@/types";
 export const DEFAULT_ROOMS: RoomData[] = [
   {
     id: "room-1",
-    name: "Bilik 1: Lab Robotik",
+    name: "Bilik 1",
     makerUnoId: 1,
     ldrValue: 420,
     isOccupied: true,
@@ -22,7 +22,7 @@ export const DEFAULT_ROOMS: RoomData[] = [
   },
   {
     id: "room-2",
-    name: "Bilik 2: Bilik Kuliah 2",
+    name: "Bilik 2",
     makerUnoId: 2,
     ldrValue: 780,
     isOccupied: false,
@@ -36,7 +36,7 @@ export const DEFAULT_ROOMS: RoomData[] = [
   },
   {
     id: "room-3",
-    name: "Bilik 3: Studio IoT",
+    name: "Bilik 3",
     makerUnoId: 3,
     ldrValue: 310,
     isOccupied: true,
@@ -50,7 +50,7 @@ export const DEFAULT_ROOMS: RoomData[] = [
   },
   {
     id: "room-4",
-    name: "Bilik 4: Bilik Seminar 4",
+    name: "Bilik 4",
     makerUnoId: 4,
     ldrValue: 650,
     isOccupied: false,

@@ -40,7 +40,7 @@ export default function UserPortalPage() {
           )}
 
           <h1 className="text-base md:text-lg font-bold text-neutral-900 dark:text-white">
-            {activeRoom ? activeRoom.name.split(":")[1]?.trim() || activeRoom.name : "Pilih Bilik"}
+            {activeRoom ? activeRoom.name : "Pilih Bilik"}
           </h1>
 
           <ThemeToggle />
@@ -52,7 +52,6 @@ export default function UserPortalPage() {
             {rooms.map((room) => {
               const activeCount = room.lights.filter((l) => l.status === "ON").length;
               const anyOn = activeCount > 0;
-              const displayName = room.name.split(":")[1]?.trim() || room.name;
 
               return (
                 <button
@@ -84,7 +83,7 @@ export default function UserPortalPage() {
                   </div>
 
                   <div className="mt-4">
-                    <h2 className="text-base font-semibold text-neutral-900 dark:text-white">{displayName}</h2>
+                    <h2 className="text-base font-semibold text-neutral-900 dark:text-white">{room.name}</h2>
                     <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">
                       {anyOn
                         ? `${activeCount} / ${room.lights.length} lampu menyala`
