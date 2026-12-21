@@ -11,7 +11,7 @@ cd /d "%~dp0"
 netstat -ano | findstr ":3000 " | findstr "LISTENING" >nul 2>&1
 if %errorlevel% neq 0 (
     echo Memulakan pelayan Next.js...
-    start "LightWaste Next.js Server" cmd /k "cd /d "%~dp0" && pnpm run dev"
+    start "LightWaste Next.js Server" cmd /k "cd /d "%~dp0" && set pnpm_config_manage_package_manager_versions=false&& pnpm run dev"
     :wait_admin
     timeout /t 2 /nobreak >nul
     netstat -ano | findstr ":3000 " | findstr "LISTENING" >nul 2>&1

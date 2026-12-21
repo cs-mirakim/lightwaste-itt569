@@ -14,7 +14,7 @@ if %errorlevel% equ 0 (
     echo       [OK] Pelayan Next.js sudah aktif.
 ) else (
     echo       Pelayan belum aktif. Memulakan 'pnpm run dev' di tetingkap baharu...
-    start "LightWaste Next.js Server" cmd /k "cd /d "%~dp0" && pnpm run dev"
+    start "LightWaste Next.js Server" cmd /k "cd /d "%~dp0" && set pnpm_config_manage_package_manager_versions=false&& pnpm run dev"
     
     echo [2/3] Menunggu pelayan sedia menerima sambungan...
     :wait_loop

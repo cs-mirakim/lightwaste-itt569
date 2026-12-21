@@ -2,10 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Lightbulb, LightbulbOff, ChevronRight } from "lucide-react";
+import {
+  ArrowLeft,
+  Lightbulb,
+  LightbulbOff,
+  ChevronRight,
+  Info,
+  Sun,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useRooms } from "@/lib/use-rooms";
+import { LDR_BRIGHT_THRESHOLD, useRooms } from "@/lib/use-rooms";
+
+const RULES_OF_USAGE = [
+  "Hidupkan hanya zon lampu yang benar-benar diperlukan.",
+  "Manfaatkan cahaya semula jadi jika sensor LDR menunjukkan bilik terang.",
+  "Padamkan semua zon lampu sebelum meninggalkan bilik kuliah.",
+];
 
 export default function UserPortalPage() {
   const { rooms, toggleLight } = useRooms();
@@ -96,7 +109,31 @@ export default function UserPortalPage() {
           </div>
         ) : (
           /* View 2: Selected Room Lights */
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {/* Rules of Usage Card (ITT569 PRD requirement) */}
+            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
+                  <Info className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  Peraturan Penggunaan (Rules of Usage)
+                </h2>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                  <Sun className="size-3.5 text-amber-500" />
+                  LDR: {activeRoom.ldrValue}
+                </span>
+              </div>
+              <ul className="space-y-1 text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-5">
+                {RULES_OF_USAGE.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
+              {activeRoom.ldrValue > LDR_BRIGHT_THRESHOLD && (
+                <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
+                  Cahaya semula jadi mencukupi ({activeRoom.ldrValue} &gt; {LDR_BRIGHT_THRESHOLD}). Pertimbangkan untuk memadam lampu yang tidak diperlukan.
+                </p>
+              )}
+            </div>
+
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
               Tekan mana-mana lampu di bawah untuk buka atau padam:
             </p>
@@ -110,7 +147,7 @@ export default function UserPortalPage() {
                     key={light.id}
                     type="button"
                     aria-pressed={isOn}
-                    onClick={() => void toggleLight(activeRoom.id, light.id)}
+                    onClick={() => void toggleLight(activeRoom.id, light.id, "USER")}
                     className={`w-full text-left p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.99] min-h-16 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
                       isOn
                         ? "border-amber-400/80 dark:border-amber-500/50 bg-amber-50/80 dark:bg-amber-950/20 hover:bg-amber-100/70 dark:hover:bg-amber-950/30 text-neutral-900 dark:text-white"

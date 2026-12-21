@@ -21,10 +21,16 @@ const uint8_t PIN_LED_ZONE_B = 9;
 const uint8_t PIN_LED_ZONE_C = 10;
 const uint8_t PIN_LED_ZONE_D = 11;
 const uint8_t PIN_LDR = A0;
+const uint16_t LDR_BRIGHT_THRESHOLD = 500;   // Nilai ADC 0-1023 (>500 = cahaya bilik terang)
+const bool ENABLE_LDR_AUTO_OFF = false;      // Tukar ke true untuk auto-padam jika bilik terang
+const unsigned long SAMPLE_INTERVAL_MS = 100;
 
-volatile uint8_t zoneStates[4] = { 0, 0, 0, 0 }; // 0 = OFF, 1 = ON
+volatile uint8_t zoneStates[4] = { 0, 0, 0, 0 }; // 0 = OFF, 1 = ON (diubah oleh ISR I2C)
 volatile uint16_t ldrValue = 0;
+unsigned long lastSampleMs = 0;
+bool brightAlertActive = false;
 
+// ISR: Menerima 4 bait arahan status zon lampu [ZoneA, ZoneB, ZoneC, ZoneD] daripada ESP8266
 void receiveEvent(int numBytes) {
   if (numBytes >= 4) {
     for (uint8_t i = 0; i < 4; i++) {
@@ -36,16 +42,46 @@ void receiveEvent(int numBytes) {
   }
 }
 
+// ISR: Menghantar 6 bait telemetri [ZoneA..D, LDR High Byte, LDR Low Byte] ke ESP8266
 void requestEvent() {
+  uint16_t snapshotLdr = ldrValue;
   uint8_t payload[6] = {
     zoneStates[0],
     zoneStates[1],
     zoneStates[2],
     zoneStates[3],
-    (uint8_t)(ldrValue >> 8),
-    (uint8_t)(ldrValue & 0xFF)
+    (uint8_t)(snapshotLdr >> 8),
+    (uint8_t)(snapshotLdr & 0xFF)
   };
   Wire.write(payload, 6);
+}
+
+void applyOutputs() {
+  digitalWrite(PIN_LED_ZONE_A, zoneStates[0] ? HIGH : LOW);
+  digitalWrite(PIN_LED_ZONE_B, zoneStates[1] ? HIGH : LOW);
+  digitalWrite(PIN_LED_ZONE_C, zoneStates[2] ? HIGH : LOW);
+  digitalWrite(PIN_LED_ZONE_D, zoneStates[3] ? HIGH : LOW);
+}
+
+void evaluateLdrAutomation() {
+  bool anyLightOn = zoneStates[0] || zoneStates[1] || zoneStates[2] || zoneStates[3];
+  bool isBright = ldrValue > LDR_BRIGHT_THRESHOLD;
+
+  if (isBright && anyLightOn) {
+    if (ENABLE_LDR_AUTO_OFF) {
+      for (uint8_t i = 0; i < 4; i++) {
+        zoneStates[i] = 0;
+      }
+      Serial.println(F("[AUTO] Bilik terang - semua zon LED dipadam automatik."));
+    } else if (!brightAlertActive) {
+      brightAlertActive = true;
+      Serial.print(F("[ALERT] Cahaya terang (LDR="));
+      Serial.print(ldrValue);
+      Serial.println(F(") tetapi lampu masih aktif."));
+    }
+  } else {
+    brightAlertActive = false;
+  }
 }
 
 void setup() {
@@ -64,10 +100,12 @@ void setup() {
 }
 
 void loop() {
-  digitalWrite(PIN_LED_ZONE_A, zoneStates[0] ? HIGH : LOW);
-  digitalWrite(PIN_LED_ZONE_B, zoneStates[1] ? HIGH : LOW);
-  digitalWrite(PIN_LED_ZONE_C, zoneStates[2] ? HIGH : LOW);
-  digitalWrite(PIN_LED_ZONE_D, zoneStates[3] ? HIGH : LOW);
-  ldrValue = analogRead(PIN_LDR);
-  delay(100);
+  // Bacaan sensor & penilaian automasi tanpa menyekat (non-blocking millis)
+  unsigned long now = millis();
+  if (now - lastSampleMs >= SAMPLE_INTERVAL_MS) {
+    lastSampleMs = now;
+    ldrValue = analogRead(PIN_LDR);
+    evaluateLdrAutomation();
+    applyOutputs();
+  }
 }

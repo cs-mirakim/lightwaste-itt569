@@ -15,6 +15,19 @@ export interface RoomData {
   lastUpdated: string;
 }
 
+export type ActorRole = "USER" | "ADMIN" | "SYSTEM";
+
+export interface ActivityLog {
+  id: string;
+  timestamp: number;
+  timeLabel: string;
+  actor: ActorRole;
+  roomId: string;
+  roomName: string;
+  action: string;
+  details: string;
+}
+
 export interface SystemStats {
   totalRooms: number;
   totalLights: number;

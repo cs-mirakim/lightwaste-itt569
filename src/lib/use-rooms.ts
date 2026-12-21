@@ -1,9 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { onValue, ref, update } from "firebase/database";
+import { limitToLast, onValue, push, query, ref, update } from "firebase/database";
 import { getRealtimeDb } from "@/lib/firebase";
-import type { Light, RoomData } from "@/types";
+import type { ActivityLog, ActorRole, Light, RoomData } from "@/types";
+
+export const LDR_BRIGHT_THRESHOLD = 500;
+export const WATTS_PER_LIGHT = 36;
+const MAX_LOGS = 25;
+
+const INITIAL_LOGS: ActivityLog[] = [
+  {
+    id: "init-1",
+    timestamp: 0,
+    timeLabel: "--:--:--",
+    actor: "SYSTEM",
+    roomId: "all",
+    roomName: "Sistem",
+    action: "INIT",
+    details: "LightWaste dimulakan. Menunggu penyegerakan Firebase RTDB & Gateway ESP8266.",
+  },
+];
 
 export const DEFAULT_ROOMS: RoomData[] = [
   {
@@ -104,6 +121,38 @@ function normalizeRooms(raw: unknown): RoomData[] {
     .sort((a, b) => a.makerUnoId - b.makerUnoId);
 }
 
+function normalizeLogs(raw: unknown): ActivityLog[] {
+  if (!raw || typeof raw !== "object") return INITIAL_LOGS;
+
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length === 0) return INITIAL_LOGS;
+
+  const validActors: ActorRole[] = ["USER", "ADMIN", "SYSTEM"];
+
+  return entries
+    .map(([key, value]) => {
+      if (!value || typeof value !== "object") return null;
+      const item = value as Record<string, unknown>;
+      const rawActor = typeof item.actor === "string" ? item.actor : "SYSTEM";
+      const actor: ActorRole = validActors.includes(rawActor as ActorRole)
+        ? (rawActor as ActorRole)
+        : "SYSTEM";
+
+      return {
+        id: key,
+        timestamp: typeof item.timestamp === "number" ? item.timestamp : 0,
+        timeLabel: typeof item.timeLabel === "string" ? item.timeLabel : "--:--:--",
+        actor,
+        roomId: typeof item.roomId === "string" ? item.roomId : "all",
+        roomName: typeof item.roomName === "string" ? item.roomName : "Sistem",
+        action: typeof item.action === "string" ? item.action : "EVENT",
+        details: typeof item.details === "string" ? item.details : "",
+      } satisfies ActivityLog;
+    })
+    .filter((entry): entry is ActivityLog => entry !== null)
+    .sort((a, b) => b.timestamp - a.timestamp);
+}
+
 function formatNowTime(): string {
   return new Date().toLocaleTimeString([], {
     hour: "2-digit",
@@ -112,8 +161,13 @@ function formatNowTime(): string {
   });
 }
 
+function isValidStatus(value: unknown): value is "ON" | "OFF" {
+  return value === "ON" || value === "OFF";
+}
+
 export function useRooms() {
   const [rooms, setRooms] = useState<RoomData[]>(DEFAULT_ROOMS);
+  const [logs, setLogs] = useState<ActivityLog[]>(INITIAL_LOGS);
   const [isConnected, setIsConnected] = useState<boolean>(false);
 
   useEffect(() => {
@@ -121,7 +175,7 @@ export function useRooms() {
     if (!db) return;
 
     const roomsRef = ref(db, "rooms");
-    const unsubscribe = onValue(
+    const unsubscribeRooms = onValue(
       roomsRef,
       (snapshot) => {
         if (snapshot.exists()) {
@@ -134,19 +188,66 @@ export function useRooms() {
       }
     );
 
-    return () => unsubscribe();
+    const logsQuery = query(ref(db, "logs"), limitToLast(MAX_LOGS));
+    const unsubscribeLogs = onValue(
+      logsQuery,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          setLogs(normalizeLogs(snapshot.val()));
+        }
+      },
+      () => {
+        // Keep last visible logs if listener encounters a temporary permission/network error
+      }
+    );
+
+    return () => {
+      unsubscribeRooms();
+      unsubscribeLogs();
+    };
   }, []);
 
-  const toggleLight = async (roomId: string, lightId: string) => {
+  const recordLog = async (
+    actor: ActorRole,
+    roomId: string,
+    roomName: string,
+    action: string,
+    details: string
+  ) => {
+    const entry = {
+      timestamp: Date.now(),
+      timeLabel: formatNowTime(),
+      actor,
+      roomId: roomId.slice(0, 32),
+      roomName: roomName.slice(0, 64),
+      action: action.slice(0, 32),
+      details: details.slice(0, 180),
+    };
+
+    const db = getRealtimeDb();
+    if (!db) {
+      setLogs((prev) => [{ id: `local-${entry.timestamp}`, ...entry }, ...prev].slice(0, MAX_LOGS));
+      return;
+    }
+
+    await push(ref(db, "logs"), entry);
+  };
+
+  const toggleLight = async (
+    roomId: string,
+    lightId: string,
+    actor: ActorRole = "USER"
+  ) => {
     const targetRoom = rooms.find((r) => r.id === roomId);
     if (!targetRoom) return;
 
     const lightIndex = targetRoom.lights.findIndex((l) => l.id === lightId);
     if (lightIndex === -1) return;
 
-    const nextStatus: "ON" | "OFF" =
-      targetRoom.lights[lightIndex].status === "ON" ? "OFF" : "ON";
+    const targetLight = targetRoom.lights[lightIndex];
+    const nextStatus: "ON" | "OFF" = targetLight.status === "ON" ? "OFF" : "ON";
     const nowLabel = formatNowTime();
+    const isBrightWaste = nextStatus === "ON" && targetRoom.ldrValue > LDR_BRIGHT_THRESHOLD;
 
     const db = getRealtimeDb();
     if (!db) {
@@ -163,6 +264,15 @@ export function useRooms() {
             : room
         )
       );
+      await recordLog(
+        actor,
+        targetRoom.id,
+        targetRoom.name,
+        `TOGGLE_${nextStatus}`,
+        `${targetLight.name} (${targetLight.zone}) -> ${nextStatus}${
+          isBrightWaste ? " [Amaran LDR: Bilik terang]" : ""
+        }`
+      );
       return;
     }
 
@@ -170,9 +280,23 @@ export function useRooms() {
       [`${roomId}/lights/${lightIndex}/status`]: nextStatus,
       [`${roomId}/lastUpdated`]: nowLabel,
     });
+    await recordLog(
+      actor,
+      targetRoom.id,
+      targetRoom.name,
+      `TOGGLE_${nextStatus}`,
+      `${targetLight.name} (${targetLight.zone}) -> ${nextStatus}${
+        isBrightWaste ? " [Amaran LDR: Bilik terang]" : ""
+      }`
+    );
   };
 
-  const setRoomAllLights = async (roomId: string, targetStatus: "ON" | "OFF") => {
+  const setRoomAllLights = async (
+    roomId: string,
+    targetStatus: "ON" | "OFF",
+    actor: ActorRole = "ADMIN"
+  ) => {
+    if (!isValidStatus(targetStatus)) return;
     const targetRoom = rooms.find((r) => r.id === roomId);
     if (!targetRoom) return;
     const nowLabel = formatNowTime();
@@ -190,6 +314,13 @@ export function useRooms() {
             : room
         )
       );
+      await recordLog(
+        actor,
+        targetRoom.id,
+        targetRoom.name,
+        `ROOM_ALL_${targetStatus}`,
+        `Semua ${targetRoom.lights.length} zon lampu di ${targetRoom.name} diset ke ${targetStatus}`
+      );
       return;
     }
 
@@ -201,9 +332,20 @@ export function useRooms() {
     });
 
     await update(ref(db, "rooms"), updates);
+    await recordLog(
+      actor,
+      targetRoom.id,
+      targetRoom.name,
+      `ROOM_ALL_${targetStatus}`,
+      `Semua ${targetRoom.lights.length} zon lampu di ${targetRoom.name} diset ke ${targetStatus}`
+    );
   };
 
-  const masterAllOverride = async (targetStatus: "ON" | "OFF") => {
+  const masterAllOverride = async (
+    targetStatus: "ON" | "OFF",
+    actor: ActorRole = "ADMIN"
+  ) => {
+    if (!isValidStatus(targetStatus)) return;
     const nowLabel = formatNowTime();
 
     const db = getRealtimeDb();
@@ -214,6 +356,13 @@ export function useRooms() {
           lastUpdated: nowLabel,
           lights: room.lights.map((l) => ({ ...l, status: targetStatus })),
         }))
+      );
+      await recordLog(
+        actor,
+        "all",
+        "Semua Bilik",
+        `MASTER_${targetStatus}`,
+        `Master Override: Semua ${rooms.length} bilik diset ke ${targetStatus}`
       );
       return;
     }
@@ -227,10 +376,18 @@ export function useRooms() {
     });
 
     await update(ref(db, "rooms"), updates);
+    await recordLog(
+      actor,
+      "all",
+      "Semua Bilik",
+      `MASTER_${targetStatus}`,
+      `Master Override: Semua ${rooms.length} bilik diset ke ${targetStatus}`
+    );
   };
 
   return {
     rooms,
+    logs,
     isConnected,
     toggleLight,
     setRoomAllLights,

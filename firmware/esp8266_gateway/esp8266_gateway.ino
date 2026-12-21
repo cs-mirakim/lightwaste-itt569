@@ -23,10 +23,12 @@
 const uint8_t ROOM_COUNT = 4;
 const uint8_t ROOM_I2C_ADDRS[ROOM_COUNT] = { 0x01, 0x02, 0x03, 0x04 };
 const char* ROOM_KEYS[ROOM_COUNT] = { "room-1", "room-2", "room-3", "room-4" };
+const uint16_t LDR_BRIGHT_THRESHOLD = 500; // Selari dengan tetapan papan pemuka web
 
 unsigned long lastSyncMs = 0;
 const unsigned long SYNC_INTERVAL_MS = 1000;
 
+// Bina URL REST API Firebase RTDB bersama token auth (jika dikonfigurasi dalam secrets.h)
 String buildFirebaseUrl(const char* path) {
   String url = String(FIREBASE_DATABASE_URL) + String(path);
   if (strlen(FIREBASE_AUTH_TOKEN) > 0) {
@@ -35,6 +37,7 @@ String buildFirebaseUrl(const char* path) {
   return url;
 }
 
+// Hantar 4 bait arahan zon [ZoneA, ZoneB, ZoneC, ZoneD] melalui bas I2C ke Maker UNO
 void sendRoomCommandI2C(uint8_t addr, const uint8_t zones[4]) {
   Wire.beginTransmission(addr);
   for (uint8_t z = 0; z < 4; z++) {
@@ -46,6 +49,7 @@ void sendRoomCommandI2C(uint8_t addr, const uint8_t zones[4]) {
   }
 }
 
+// Minta 6 bait telemetri [ZoneA..D, LDR_H, LDR_L] daripada Maker UNO melalui bas I2C
 bool readRoomTelemetryI2C(uint8_t addr, uint16_t& ldrOut) {
   uint8_t received = Wire.requestFrom(addr, (uint8_t)6);
   if (received < 6) {
@@ -103,6 +107,9 @@ void syncWithFirebase() {
   for (uint8_t i = 0; i < ROOM_COUNT; i++) {
     uint16_t ldrVal = 0;
     if (readRoomTelemetryI2C(ROOM_I2C_ADDRS[i], ldrVal)) {
+      if (ldrVal > LDR_BRIGHT_THRESHOLD) {
+        Serial.printf("[LDR] %s dalam keadaan terang (ADC=%u)\n", ROOM_KEYS[i], ldrVal);
+      }
       HTTPClient patchHttp;
       String roomPath = String("/rooms/") + ROOM_KEYS[i] + ".json";
       if (patchHttp.begin(*client, buildFirebaseUrl(roomPath.c_str()))) {

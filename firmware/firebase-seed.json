@@ -56,5 +56,16 @@
         { "id": "r4-l4", "name": "Pintu Masuk", "status": "OFF", "zone": "Zone D" }
       ]
     }
+  },
+  "logs": {
+    "seed-log-1": {
+      "timestamp": 0,
+      "timeLabel": "00:00:00",
+      "actor": "SYSTEM",
+      "roomId": "all",
+      "roomName": "Sistem",
+      "action": "SEED_INIT",
+      "details": "Skema awal Firebase RTDB LightWaste (4 bilik, 16 zon lampu) sedia digunakan."
+    }
   }
 }
