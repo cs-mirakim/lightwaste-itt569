@@ -230,7 +230,12 @@ export function useRooms() {
       return;
     }
 
-    await push(ref(db, "logs"), entry);
+    try {
+      await push(ref(db, "logs"), entry);
+    } catch {
+      // Keep UI responsive and show entry locally if Firebase /logs rules are not published yet
+      setLogs((prev) => [{ id: `local-${entry.timestamp}`, ...entry }, ...prev].slice(0, MAX_LOGS));
+    }
   };
 
   const toggleLight = async (

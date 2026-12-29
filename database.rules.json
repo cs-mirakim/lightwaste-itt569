@@ -1,8 +1,8 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true,
     "rooms": {
+      ".read": true,
+      ".write": true,
       "$roomId": {
         ".validate": "newData.hasChildren(['id', 'name', 'makerUnoId', 'ldrValue', 'lights'])",
         "id": { ".validate": "newData.isString()" },
@@ -22,6 +22,8 @@
       }
     },
     "logs": {
+      ".read": true,
+      ".write": true,
       ".indexOn": ["timestamp"],
       "$logId": {
         ".validate": "newData.hasChildren(['timestamp', 'timeLabel', 'actor', 'roomId', 'roomName', 'action', 'details'])",
