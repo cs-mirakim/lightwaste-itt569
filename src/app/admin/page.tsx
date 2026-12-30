@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Power,
   PowerOff,
-  Sun,
   ShieldCheck,
   Activity,
   Layers,
@@ -15,11 +14,10 @@ import {
   Building,
   Lightbulb,
   LightbulbOff,
-  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LDR_BRIGHT_THRESHOLD, WATTS_PER_LIGHT, useRooms } from "@/lib/use-rooms";
+import { WATTS_PER_LIGHT, useRooms } from "@/lib/use-rooms";
 
 export default function AdminDashboardPage() {
   const { rooms, logs, isConnected, toggleLight, setRoomAllLights, masterAllOverride } = useRooms();
@@ -42,9 +40,6 @@ export default function AdminDashboardPage() {
     0
   );
   const estimatedWatts = activeLights * WATTS_PER_LIGHT;
-  const wasteAlertRooms = rooms.filter(
-    (r) => r.ldrValue > LDR_BRIGHT_THRESHOLD && r.lights.some((l) => l.status === "ON")
-  );
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 p-4 md:p-8 transition-colors">
@@ -114,9 +109,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className="text-2xl font-bold text-neutral-900 dark:text-white">{estimatedWatts} W</div>
             <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              {wasteAlertRooms.length > 0
-                ? `${wasteAlertRooms.length} bilik terang masih bernyala`
-                : "Tiada amaran pembaziran LDR"}
+              Anggaran {WATTS_PER_LIGHT} W setiap zon aktif
             </div>
           </div>
 
@@ -146,7 +139,6 @@ export default function AdminDashboardPage() {
             {rooms.map((room) => {
               const anyLightOn = room.lights.some((l) => l.status === "ON");
               const roomActiveCount = room.lights.filter((l) => l.status === "ON").length;
-              const isBrightWaste = anyLightOn && room.ldrValue > LDR_BRIGHT_THRESHOLD;
               return (
                 <div
                   key={room.id}
@@ -192,29 +184,6 @@ export default function AdminDashboardPage() {
                           Buka Bilik
                         </Button>
                       </div>
-                    </div>
-
-                    {/* Sensor Indicator */}
-                    <div className="my-3 space-y-2">
-                      <div className="flex items-center justify-between text-xs bg-neutral-100/80 dark:bg-neutral-950/60 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800/80">
-                        <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
-                          <Sun className="size-4 text-amber-500 dark:text-amber-400" />
-                          <span>Bacaan Sensor LDR:</span>
-                          <strong className="text-neutral-900 dark:text-white font-mono">{room.ldrValue}</strong>
-                        </div>
-                        <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-                          {room.ldrValue > LDR_BRIGHT_THRESHOLD ? "Keadaan Terang" : "Keadaan Redup/Gelap"}
-                        </span>
-                      </div>
-
-                      {isBrightWaste && (
-                        <div className="flex items-center gap-2 text-[11px] font-medium text-amber-900 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
-                          <AlertTriangle className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                          <span>
-                            Amaran Automasi LDR: Cahaya bilik terang ({room.ldrValue} &gt; {LDR_BRIGHT_THRESHOLD}), tetapi {roomActiveCount} zon ({roomActiveCount * WATTS_PER_LIGHT} W) masih menyala.
-                          </span>
-                        </div>
-                      )}
                     </div>
 
                     {/* Individual Zone Lights inside Room */}

@@ -8,15 +8,13 @@ import {
   LightbulbOff,
   ChevronRight,
   Info,
-  Sun,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LDR_BRIGHT_THRESHOLD, useRooms } from "@/lib/use-rooms";
+import { useRooms } from "@/lib/use-rooms";
 
 const RULES_OF_USAGE = [
   "Hidupkan hanya zon lampu yang benar-benar diperlukan.",
-  "Manfaatkan cahaya semula jadi jika sensor LDR menunjukkan bilik terang.",
   "Padamkan semua zon lampu sebelum meninggalkan bilik kuliah.",
 ];
 
@@ -117,21 +115,12 @@ export default function UserPortalPage() {
                   <Info className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   Peraturan Penggunaan (Rules of Usage)
                 </h2>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                  <Sun className="size-3.5 text-amber-500" />
-                  LDR: {activeRoom.ldrValue}
-                </span>
               </div>
               <ul className="space-y-1 text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-5">
                 {RULES_OF_USAGE.map((rule) => (
                   <li key={rule}>{rule}</li>
                 ))}
               </ul>
-              {activeRoom.ldrValue > LDR_BRIGHT_THRESHOLD && (
-                <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
-                  Cahaya semula jadi mencukupi ({activeRoom.ldrValue} &gt; {LDR_BRIGHT_THRESHOLD}). Pertimbangkan untuk memadam lampu yang tidak diperlukan.
-                </p>
-              )}
             </div>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400">

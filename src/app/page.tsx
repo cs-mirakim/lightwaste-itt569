@@ -47,7 +47,7 @@ export default function Home() {
         </h1>
 
         <p className="mt-4 text-base md:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl leading-relaxed">
-          Kawalan zon pencahayaan pintar secara berpusat untuk 4 bilik kuliah dan makmal. Disepadukan dengan perkakasan 4x Maker UNO, Gateway NodeMCU ESP8266, penderia LDR, dan pangkalan data awan Firebase.
+          Kawalan zon pencahayaan pintar secara berpusat untuk 4 bilik kuliah dan makmal. Disepadukan dengan perkakasan 4x Maker UNO, Gateway NodeMCU ESP8266, dan pangkalan data awan Firebase.
         </p>
 
         {/* Dual CTA cards for Persona 1 (User) and Persona 2 (Admin) */}
