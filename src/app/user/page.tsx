@@ -121,6 +121,9 @@ export default function UserPortalPage() {
                   <li key={rule}>{rule}</li>
                 ))}
               </ul>
+              <p className="text-[11px] leading-relaxed text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-lg px-3 py-2">
+                <strong>Notis:</strong> Lampu bilik akan dipadamkan secara automatik mengikut jadual yang ditetapkan bagi mengelakkan pembaziran tenaga. Sekiranya anda masih menggunakan bilik ini dan lampu terpadam secara tiba-tiba, anda boleh menghidupkannya semula melalui suis di bawah.
+              </p>
             </div>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
